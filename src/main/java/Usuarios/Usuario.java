@@ -1,10 +1,17 @@
 package Usuarios;
 
+import Excepciones.BibliotecaException;
+
+import java.util.regex.Pattern;
+
 /**
  * Clase abstracta base que representa a cualquier persona registrada en el sistema bibliotecario.
  */
 public abstract class Usuario {
-    protected final String idUsuario;
+    private static final Pattern CORREO_VALIDO =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    protected String idUsuario;
     protected String nombre;
     protected String correo;
     protected boolean activo;
@@ -17,11 +24,9 @@ public abstract class Usuario {
      * @param nombre    Nombre completo del usuario.
      * @param correo    Correo electrónico institucional o personal.
      */
-    public Usuario(String idUsuario, String nombre, String correo){
-        if (idUsuario == null || idUsuario.isBlank()) {
-            throw new IllegalArgumentException("El id es obligatorio");
-        }
-        this.idUsuario = idUsuario;
+    public Usuario(String idUsuario, String nombre, String correo)
+            throws BibliotecaException {
+        setIdUsuario(idUsuario);
         setNombre(nombre);
         setCorreo(correo);
         this.activo = true;
@@ -39,14 +44,21 @@ public abstract class Usuario {
         return idUsuario;
     }
 
+    public void setIdUsuario(String idUsuario) throws BibliotecaException {
+        if (idUsuario == null || idUsuario.isBlank()) {
+            throw new IllegalArgumentException("El identificador del usuario es obligatorio.");
+        }
+        this.idUsuario = idUsuario;
+    }
+
     public String getNombre(){
         return nombre;
     }
 
     //validaciones de campos obligatorios
-    public void setNombre(String nombre){
+    public void setNombre(String nombre) throws BibliotecaException{
         if (nombre == null || nombre.isBlank()) {
-            throw new IllegalArgumentException("El nombre no puede estar vacío");
+            throw new BibliotecaException("El nombre no puede estar vacío");
         }
         this.nombre = nombre.trim();
     }
@@ -56,9 +68,9 @@ public abstract class Usuario {
     }
 
     //validaciones de campos obligatorios
-    public void setCorreo(String correo) {
-        if (correo == null || !correo.contains("@")){
-            throw new IllegalArgumentException("Correo inválido");
+    public void setCorreo(String correo) throws BibliotecaException{
+        if (correo == null || !CORREO_VALIDO.matcher(correo.trim()).matches()) {
+            throw new BibliotecaException("El correo electrónico no tiene un formato válido.");
         }
         this.correo = correo.trim();
     }

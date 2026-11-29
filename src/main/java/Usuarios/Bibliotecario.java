@@ -1,10 +1,12 @@
 package Usuarios;
 
+import Excepciones.BibliotecaException;
+
 /**
  * Representa al personal administrativo encargado de operar el sistema y autorizar préstamos.
  */
 public class Bibliotecario extends Usuario{
-    private final String numeroEmpleado;
+    private String numeroEmpleado;
     private String turno;
 
     /**
@@ -16,10 +18,11 @@ public class Bibliotecario extends Usuario{
      * @param numeroEmpleado Número de empleado institucional.
      * @param turno          Turno asignado (Matutino, Vespertino, Mixto).
      */
-    public Bibliotecario(String idUsuario, String nombre, String correo, String numeroEmpleado, String turno){
+    public Bibliotecario(String idUsuario, String nombre, String correo, String numeroEmpleado, String turno)
+            throws BibliotecaException {
         super(idUsuario, nombre, correo);
-        this.numeroEmpleado = numeroEmpleado;
-        this.turno = turno;
+        setNumeroEmpleado(numeroEmpleado);
+        setTurno(turno);
     }
 
     // implementación específica del método polimórfico
@@ -32,12 +35,22 @@ public class Bibliotecario extends Usuario{
         return numeroEmpleado;
     }
 
+    public void setNumeroEmpleado(String numeroEmpleado) throws BibliotecaException{
+        if (numeroEmpleado == null || numeroEmpleado.isBlank() || turno == null || turno.isBlank()) {
+            throw new BibliotecaException("Número de empleado y turno son obligatorios.");
+        }
+        this.numeroEmpleado = numeroEmpleado;
+    }
+
     public String getTurno(){
         return turno;
     }
 
-    public void setTurno(String turno){
-        this.turno = turno;
+    public void setTurno(String turno) throws BibliotecaException {
+        if (turno == null || turno.isBlank()) {
+            throw new BibliotecaException("El turno es obligatorio.");
+        }
+        this.turno = turno.trim();
     }
 
     //muestra de información utilizando herencia

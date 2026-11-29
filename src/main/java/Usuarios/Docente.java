@@ -1,5 +1,7 @@
 package Usuarios;
 
+import Excepciones.BibliotecaException;
+
 /**
  * Representa a un lector con perfil académico docente, con mayor cupo y plazo extendido.
  */
@@ -19,10 +21,11 @@ public class Docente extends Lector{
      * @param numeroPersonal Número de personal académico.
      * @param facultad Facultad o departamento de adscripción.
      */
-    public Docente(String idUsuario, String nombre, String correo, String numeroPersonal, String facultad){
+    public Docente(String idUsuario, String nombre, String correo, String numeroPersonal, String facultad)
+        throws BibliotecaException {
         super(idUsuario, nombre, correo);
-        this.numeroPersonal = numeroPersonal;
-        this.facultad = facultad;
+        setNumeroPersonal(numeroPersonal);
+        setFacultad(facultad);
     }
 
     @Override
@@ -40,6 +43,13 @@ public class Docente extends Lector{
         return DIAS_EXTRA_DOCENTE;
     }
 
+    public void setNumeroPersonal(String numeroPersonal) throws BibliotecaException{
+        if (numeroPersonal == null || numeroPersonal.isBlank() || facultad == null || facultad.isBlank()) {
+            throw new BibliotecaException("Número de personal y facultad son obligatorios.");
+        }
+        this.numeroPersonal = numeroPersonal;
+    }
+
     public String getNumeroPersonal() {
         return numeroPersonal;
     }
@@ -49,6 +59,7 @@ public class Docente extends Lector{
     }
 
     public void setFacultad(String facultad) {
+        if (facultad == null || facultad.isBlank()) throw new IllegalArgumentException("La facultad es obligatoria.");
         this.facultad = facultad;
     }
 

@@ -1,5 +1,7 @@
 package Usuarios;
 
+import Excepciones.BibliotecaException;
+
 /**
  * Clase abstracta intermedia que agrupa a los usuarios con derecho a préstamo y control de adeudos.
  */
@@ -13,8 +15,10 @@ public abstract class Lector extends Usuario {
      * @param nombre Nombre completo del lector.
      * @param correo Correo electrónico de contacto.
      */
-    public Lector(String idUsuario, String nombre, String correo){
+    public Lector(String idUsuario, String nombre, String correo)
+            throws BibliotecaException {
         super(idUsuario, nombre, correo);
+        this.adeudoMultas = 0.0;
     }
 
     /**
@@ -36,10 +40,11 @@ public abstract class Lector extends Usuario {
      *
      * @param multa Cantidad monetaria a sumar al adeudo.
      */
-    public void agregarAdeudoMultas(double multa){
-        if(adeudoMultas > 0){
-            this.adeudoMultas += multa;
+    public void agregarAdeudoMultas(double multa) throws BibliotecaException {
+        if (!Double.isFinite(multa) || multa < 0) {
+            throw new BibliotecaException("La multa debe ser un importe finito y no negativo.");
         }
+        this.adeudoMultas += multa;
     }
 
     //pago total de las multas pendientes
@@ -53,7 +58,7 @@ public abstract class Lector extends Usuario {
      * @return true si el adeudo es mayor a 0; false en caso contrario.
      */
     public boolean tieneAdeudos() {
-        return this.adeudoMultas > 0;
+        return this.adeudoMultas > 0.0;
     }
 
     public double getAdeudoMultas() {
