@@ -49,9 +49,9 @@ public class Tesis extends MaterialBibliografico {
 
     @Override
     public String mostrarFicha() {
-        String estado = activo ? "Activo" : "Inactivo";
         return String.format("[Tesis] ID: %s | Título: %s | Autor: %s (%d) | Grado: %s | Institución: %s | Disponibles: %d | Estado: %s",
-                idMaterial, titulo, autor, anioPublicacion, gradoAcademico, institucion, ejemplaresDisponibles, estado);
+                idMaterial, titulo, autor, anioPublicacion, gradoAcademico, institucion,
+                ejemplaresDisponibles, activo ? "Activo" : "Inactivo");
     }
 
     public GradoAcademico getGradoAcademico() {
@@ -69,7 +69,10 @@ public class Tesis extends MaterialBibliografico {
         return institucion;
     }
 
-    public void setInstitucion(String institucion) {
-        this.institucion = institucion;
+    public void setInstitucion(String institucion) throws BibliotecaException {
+        if (institucion == null || institucion.isBlank()) {
+            throw new BibliotecaException("La institución es obligatoria.");
+        }
+        this.institucion = institucion.trim();
     }
 }

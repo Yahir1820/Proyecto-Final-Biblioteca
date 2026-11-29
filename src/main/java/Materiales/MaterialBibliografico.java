@@ -59,9 +59,9 @@ public abstract class MaterialBibliografico implements Prestable {
      * Disminuye en una unidad el inventario disponible al concretarse un préstamo.
      */
     public void reducirStock() throws MaterialNoDisponibleException {
-        if (this.ejemplaresDisponibles <= 0) {
+        if (!hayDisponibilidad()) {
             throw new MaterialNoDisponibleException(
-                    "No hay ejemplares disponibles para reducir stock del material: " + this.idMaterial);
+                    "El material " + idMaterial + " está inactivo o no tiene ejemplares disponibles.");
         }
         this.ejemplaresDisponibles--;
     }
@@ -69,8 +69,11 @@ public abstract class MaterialBibliografico implements Prestable {
     /**
      * Incrementa en una unidad el inventario disponible al procesarse una devolución.
      */
-    public void incrementarStock() {
-        this.ejemplaresDisponibles++;
+    public void incrementarStock() throws BibliotecaException {
+        if (ejemplaresDisponibles == Integer.MAX_VALUE) {
+            throw new BibliotecaException("No se puede incrementar más el inventario de " + idMaterial + ".");
+        }
+        ejemplaresDisponibles++;
     }
 
     public String getIdMaterial() {
@@ -85,23 +88,32 @@ public abstract class MaterialBibliografico implements Prestable {
         return titulo;
     }
 
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
+    public void setTitulo(String titulo) throws BibliotecaException {
+        if (titulo == null || titulo.isBlank()) {
+            throw new BibliotecaException("El título no puede estar vacío.");
+        }
+        this.titulo = titulo.trim();
     }
 
     public String getAutor() {
         return autor;
     }
 
-    public void setAutor(String autor) {
-        this.autor = autor;
+    public void setAutor(String autor) throws BibliotecaException {
+        if (autor == null || autor.isBlank()) {
+            throw new BibliotecaException("El autor o responsable no puede estar vacío.");
+        }
+        this.autor = autor.trim();
     }
 
     public int getAnioPublicacion() {
         return anioPublicacion;
     }
 
-    public void setAnioPublicacion(int anioPublicacion) {
+    public void setAnioPublicacion(int anioPublicacion) throws BibliotecaException {
+        if (anioPublicacion <= 0) {
+            throw new BibliotecaException("El año de publicación debe ser mayor a cero.");
+        }
         this.anioPublicacion = anioPublicacion;
     }
 

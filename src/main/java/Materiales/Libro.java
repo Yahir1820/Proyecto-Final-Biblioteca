@@ -26,9 +26,10 @@ public class Libro extends MaterialBibliografico {
      * @param numeroPaginas         Extensión total en páginas.
      */
     public Libro(String idMaterial, String titulo, String autor, int anioPublicacion,
-                 int ejemplaresDisponibles, String isbn, int numeroPaginas) throws BibliotecaException {
+                 int ejemplaresDisponibles, String isbn, int numeroPaginas)
+            throws BibliotecaException {
         super(idMaterial, titulo, autor, anioPublicacion, ejemplaresDisponibles);
-        this.isbn = isbn;
+        setIsbn(isbn);
         setNumeroPaginas(numeroPaginas);
     }
 
@@ -50,17 +51,20 @@ public class Libro extends MaterialBibliografico {
 
     @Override
     public String mostrarFicha() {
-        String estado = activo ? "Activo" : "Inactivo";
         return String.format("[Libro] ID: %s | Título: %s | Autor: %s (%d) | ISBN: %s | Páginas: %d | Disponibles: %d | Estado: %s",
-                idMaterial, titulo, autor, anioPublicacion, isbn, numeroPaginas, ejemplaresDisponibles, estado);
+                idMaterial, titulo, autor, anioPublicacion, isbn, numeroPaginas,
+                ejemplaresDisponibles, activo ? "Activo" : "Inactivo");
     }
 
     public String getIsbn() {
         return isbn;
     }
 
-    public void setIsbn(String isbn) {
-        this.isbn = isbn;
+    public void setIsbn(String isbn) throws BibliotecaException {
+        if (isbn == null || isbn.isBlank()) {
+            throw new BibliotecaException("El ISBN es obligatorio.");
+        }
+        this.isbn = isbn.trim();
     }
 
     public int getNumeroPaginas() {
@@ -73,4 +77,5 @@ public class Libro extends MaterialBibliografico {
         }
         this.numeroPaginas = numeroPaginas;
     }
+
 }

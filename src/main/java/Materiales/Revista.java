@@ -26,9 +26,10 @@ public class Revista extends MaterialBibliografico {
      * @param numeroEdicion         Número o volumen de la edición.
      */
     public Revista(String idMaterial, String titulo, String autor, int anioPublicacion,
-                   int ejemplaresDisponibles, String issn, int numeroEdicion) throws BibliotecaException {
+                   int ejemplaresDisponibles, String issn, int numeroEdicion)
+                throws BibliotecaException {
         super(idMaterial, titulo, autor, anioPublicacion, ejemplaresDisponibles);
-        this.issn = issn;
+        setIssn(issn);
         setNumeroEdicion(numeroEdicion);
     }
 
@@ -49,17 +50,18 @@ public class Revista extends MaterialBibliografico {
 
     @Override
     public String mostrarFicha() {
-        String estado = activo ? "Activo" : "Inactivo";
         return String.format("[Revista] ID: %s | Título: %s | Editorial: %s (%d) | ISSN: %s | Edición: #%d | Disponibles: %d | Estado: %s",
-                idMaterial, titulo, autor, anioPublicacion, issn, numeroEdicion, ejemplaresDisponibles, estado);
+                idMaterial, titulo, autor, anioPublicacion, issn, numeroEdicion,
+                ejemplaresDisponibles, activo ? "Activo" : "Inactivo");
     }
 
     public String getIssn() {
         return issn;
     }
 
-    public void setIssn(String issn) {
-        this.issn = issn;
+    public void setIssn(String issn) throws BibliotecaException {
+        if (issn == null || issn.isBlank()) throw new BibliotecaException("El ISSN es obligatorio.");
+        this.issn = issn.trim();
     }
 
     public int getNumeroEdicion() {
