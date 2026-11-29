@@ -50,9 +50,9 @@ public class LibroConsulta extends Libro {
 
     @Override
     public String mostrarFicha() {
-        String estado = activo ? "Activo" : "Inactivo";
         return String.format("[Libro Consulta - Solo Sala] ID: %s | Título: %s | Autor: %s (%d) | ISBN: %s | Área: %s | Ubicación: %s | Disponibles: %d | Estado: %s",
-                idMaterial, titulo, autor, anioPublicacion, isbn, areaReferencia, ubicacionSala, ejemplaresDisponibles, estado);
+                idMaterial, titulo, autor, anioPublicacion, isbn, areaReferencia,
+                ubicacionSala, ejemplaresDisponibles, activo ? "Activo" : "Inactivo");
     }
 
     public AreaReferencia getAreaReferencia() {
@@ -61,7 +61,7 @@ public class LibroConsulta extends Libro {
 
     public void setAreaReferencia(AreaReferencia areaReferencia) throws BibliotecaException {
         if (areaReferencia == null) {
-            throw new BibliotecaException("El área de referencia no puede ser nula.");
+            throw new BibliotecaException("El área de referencia es obligatoria.");
         }
         this.areaReferencia = areaReferencia;
     }
@@ -70,7 +70,10 @@ public class LibroConsulta extends Libro {
         return ubicacionSala;
     }
 
-    public void setUbicacionSala(String ubicacionSala) {
-        this.ubicacionSala = ubicacionSala;
+    public void setUbicacionSala(String ubicacionSala) throws BibliotecaException {
+        if (ubicacionSala == null || ubicacionSala.isBlank()) {
+            throw new BibliotecaException("La ubicación de sala es obligatoria.");
+        }
+        this.ubicacionSala = ubicacionSala.trim();
     }
 }
