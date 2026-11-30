@@ -166,9 +166,8 @@ public class Main {
             case 2:
                 String isbnConsulta = leerTexto("ISBN: ");
                 int paginasConsulta = leerEntero("Número de páginas: ");
-                String area = leerTexto("Área de referencia: ");
                 String sala = leerTexto("Ubicación en sala: ");
-                nuevoMaterial = new LibroConsulta(id, titulo, autor, anio, ejemplares, isbnConsulta, paginasConsulta, AreaReferencia.valueOf(area), sala);
+                nuevoMaterial = new LibroConsulta(id, titulo, autor, anio, ejemplares, isbnConsulta, paginasConsulta, leerAreaReferencia(), sala);
                 break;
             case 3:
                 String issn = leerTexto("ISSN: ");
@@ -176,9 +175,8 @@ public class Main {
                 nuevoMaterial = new Revista(id, titulo, autor, anio, ejemplares, issn, edicion);
                 break;
             case 4:
-                String grado = leerTexto("Grado académico (Licenciatura/Maestría/Doctorado): ");
                 String institucion = leerTexto("Institución: ");
-                nuevoMaterial = new Tesis(id, titulo, autor, anio, ejemplares, GradoAcademico.valueOf(grado), institucion);
+                nuevoMaterial = new Tesis(id, titulo, autor, anio, ejemplares, leerGradoAcademico(), institucion);
                 break;
             default:
                 throw new BibliotecaException("Tipo de material no reconocido.");
@@ -186,6 +184,32 @@ public class Main {
 
         biblioteca.registrarMaterial(nuevoMaterial);
         System.out.println("[Éxito] Material registrado correctamente: " + nuevoMaterial.mostrarFicha());
+    }
+
+    private static AreaReferencia leerAreaReferencia() {
+        AreaReferencia[] valores = AreaReferencia.values();
+        System.out.println("Área de referencia:");
+        for (int i = 0; i < valores.length; i++) {
+            System.out.printf("%d. %s%n", i + 1, valores[i].getEtiqueta());
+        }
+        while (true) {
+            int opcion = leerEntero("Seleccione el área: ");
+            if (opcion >= 1 && opcion <= valores.length) return valores[opcion - 1];
+            System.out.println("[Aviso] Seleccione un número de la lista.");
+        }
+    }
+
+    private static GradoAcademico leerGradoAcademico() {
+        GradoAcademico[] valores = GradoAcademico.values();
+        System.out.println("Grado académico:");
+        for (int i = 0; i < valores.length; i++) {
+            System.out.printf("%d. %s%n", i + 1, valores[i].getEtiqueta());
+        }
+        while (true) {
+            int opcion = leerEntero("Seleccione el grado: ");
+            if (opcion >= 1 && opcion <= valores.length) return valores[opcion - 1];
+            System.out.println("[Aviso] Seleccione un número de la lista.");
+        }
     }
 
     private static void listarCatalogoActivo() {
