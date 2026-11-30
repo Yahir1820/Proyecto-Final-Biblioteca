@@ -41,7 +41,7 @@ public class Prestamo {
      * @param lector Lector que solicita el préstamo.
      * @param bibliotecario Personal que autoriza la salida del material.
      */
-    public Prestamo(String folio, Lector lector, Bibliotecario bibliotecario) {
+    public Prestamo(String folio, Lector lector, Bibliotecario bibliotecario) throws BibliotecaException {
         this(folio, lector, bibliotecario, LocalDate.now());
     }
 
@@ -53,9 +53,10 @@ public class Prestamo {
      * @param bibliotecario Personal que autoriza la salida del material.
      * @param fechaPrestamo Fecha en la que se realiza el préstamo.
      */
-    public Prestamo(String folio, Lector lector, Bibliotecario bibliotecario, LocalDate fechaPrestamo) {
-        this.folio = folio;
-        this.lector = lector;
+    public Prestamo(String folio, Lector lector, Bibliotecario bibliotecario, LocalDate fechaPrestamo)
+            throws BibliotecaException {
+        setFolio(folio);
+        setLector(lector);
         this.bibliotecario = bibliotecario;
         this.fechaPrestamo = fechaPrestamo;
         this.fechaDevolucionEsperada = fechaPrestamo;
@@ -93,10 +94,19 @@ public class Prestamo {
                     String.format("El material '%s' (%s) es exclusivo de consulta en sala y no puede salir a domicilio (RN-01).",
                             material.getTitulo(), material.getIdMaterial()));
         }
-        if (material.getEjemplaresDisponibles() < cantidad) {
+        DetallePrestamo detalleExistente = buscarDetallePorMaterial(material);
+        int cantidadYaSolicitada = detalleExistente == null ? 0 : detalleExistente.getCantidad();
+        int cantidadAcumulada;
+        try {
+            cantidadAcumulada = Math.addExact(cantidadYaSolicitada, cantidad);
+        } catch (ArithmeticException ex) {
+            throw new BibliotecaException("La cantidad solicitada excede el límite permitido.", ex);
+        }
+
+        if (material.getEjemplaresDisponibles() < cantidadAcumulada) {
             throw new MaterialNoDisponibleException(
                     String.format("Stock insuficiente para '%s'. Disponibles: %d, Solicitados: %d.",
-                            material.getTitulo(), material.getEjemplaresDisponibles(), cantidad));
+                            material.getTitulo(), material.getEjemplaresDisponibles(), cantidadAcumulada));
         }
         if (obtenerTotalEjemplares() + cantidad > MAX_ITEMS_POR_FOLIO) {
             throw new BibliotecaException(
@@ -104,7 +114,7 @@ public class Prestamo {
         }
 
         // COMPOSICIÓN: Instancia el DetallePrestamo dentro del ciclo de vida del Prestamo.
-        DetallePrestamo detalle = new DetallePrestamo(material, cantidad);
+        DetallePrestamo detalle = new DetallePrestamo(material, cantidad, fechaDevolucionEsperada);
         this.detalles.add(detalle);
 
         // POLIMORFISMO (RN-03): Plazo base del material + días extra del perfil del lector (Estudiante vs Docente).
@@ -113,6 +123,34 @@ public class Prestamo {
         if (this.detalles.size() == 1 || fechaCalculada.isAfter(this.fechaDevolucionEsperada)) {
             this.fechaDevolucionEsperada = fechaCalculada;
         }
+    }
+
+    /**
+     * Busca detalles de préstamos según el material
+     *
+     * @param material Material del que se va a buscar.
+     * @return Detalle encontrado.
+     */
+    private DetallePrestamo buscarDetallePorMaterial(MaterialBibliografico material) {
+        for (DetallePrestamo detalle : detalles) {
+            if (detalle.getMaterial() == material) {
+                return detalle;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Recalcula la fecha de devolución esperada.
+     */
+    private void recalcularFechaDevolucionEsperada() {
+        LocalDate fechaMasLejana = fechaPrestamo;
+        for (DetallePrestamo detalle : detalles) {
+            if (detalle.getFechaDevolucionEsperada().isAfter(fechaMasLejana)) {
+                fechaMasLejana = detalle.getFechaDevolucionEsperada();
+            }
+        }
+        this.fechaDevolucionEsperada = fechaMasLejana;
     }
 
     /**
@@ -162,8 +200,13 @@ public class Prestamo {
         if (fechaEntrega == null) {
             fechaEntrega = LocalDate.now();
         }
-
-        this.fechaDevolucionReal = fechaEntrega;
+        if (fechaEntrega.isBefore(fechaPrestamo)) {
+            throw new BibliotecaException("La fecha de entrega no puede ser anterior a la fecha del préstamo.");
+        }
+        if (detalles.isEmpty()) {
+            throw new BibliotecaException("No se puede devolver un préstamo sin detalles.");
+        }
+        
         double multaGenerada = calcularTotalMulta(fechaEntrega);
 
         // Restaurar inventario disponible de cada material prestado
@@ -177,6 +220,7 @@ public class Prestamo {
             this.lector.agregarAdeudoMultas(multaGenerada);
         }
 
+        this.fechaDevolucionReal = fechaEntrega;
         this.devuelto = true;
         return multaGenerada;
     }
@@ -188,11 +232,26 @@ public class Prestamo {
      * @return true si está pendiente y vencido.
      */
     public boolean estaVencido(LocalDate fechaReferencia) {
-        return !this.devuelto && fechaReferencia.isAfter(this.fechaDevolucionEsperada);
+        if (devuelto || fechaReferencia == null) {
+            return false;
+        }
+        for (DetallePrestamo detalle : detalles) {
+            if (fechaReferencia.isAfter(detalle.getFechaDevolucionEsperada())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public String getFolio() {
         return folio;
+    }
+
+    public void setFolio(String folio) throws BibliotecaException {
+        if (folio == null || folio.isBlank()) {
+            throw new BibliotecaException("El folio del préstamo es obligatorio.");
+        }
+        this.folio = folio;
     }
 
     public LocalDate getFechaPrestamo() {
@@ -213,6 +272,13 @@ public class Prestamo {
 
     public Lector getLector() {
         return lector;
+    }
+
+    public void setLector(Lector lector) throws BibliotecaException {
+        if (lector == null || bibliotecario == null || fechaPrestamo == null) {
+            throw new BibliotecaException("Lector, bibliotecario y fecha del préstamo son obligatorios.");
+        }
+        this.lector = lector;
     }
 
     public Bibliotecario getBibliotecario() {

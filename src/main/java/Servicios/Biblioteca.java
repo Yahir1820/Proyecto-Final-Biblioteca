@@ -1,21 +1,14 @@
 package Servicios;
 
-import Excepciones.BibliotecaException;
-import Excepciones.EntidadNoEncontradaException;
-import Excepciones.OperacionInvalidaBajaException;
-import Excepciones.RegistroDuplicadoException;
-import Excepciones.UsuarioNoElegibleException;
-import Excepciones.BibliotecaException;
-
+import Excepciones.*;
+import Materiales.LibroConsulta;
 import Materiales.MaterialBibliografico;
-
+import Usuarios.Bibliotecario;
 import Usuarios.Lector;
 import Usuarios.Usuario;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /**
  * Clase gestora principal del sistema bibliotecario.
@@ -76,13 +69,16 @@ public class Biblioteca {
      * @return El objeto MaterialBibliografico localizado.
      * @throws EntidadNoEncontradaException Si no existe ningún material con ese ID.
      */
-    public MaterialBibliografico buscarMaterialPorId(String idMaterial) throws EntidadNoEncontradaException {
-        for (MaterialBibliografico materialBibliografico : catalogo) {
-            if (materialBibliografico.getIdMaterial().equalsIgnoreCase(idMaterial)) {
-                return materialBibliografico;
+    public MaterialBibliografico buscarMaterialPorId(String idMaterial)
+            throws EntidadNoEncontradaException {
+        if (idMaterial != null) {
+            for (MaterialBibliografico material : catalogo) {
+                if (material.getIdMaterial().equalsIgnoreCase(idMaterial.trim())) {
+                    return material;
+                }
             }
         }
-        throw new EntidadNoEncontradaException("Material Bibliográfico", idMaterial);
+        throw new EntidadNoEncontradaException("Material bibliográfico", String.valueOf(idMaterial));
     }
 
     /**
@@ -93,6 +89,9 @@ public class Biblioteca {
      */
     public List<MaterialBibliografico> buscarMaterialesPorTexto(String criterio) {
         List<MaterialBibliografico> resultados = new ArrayList<>();
+        if (criterio == null || criterio.isBlank()) {
+            return resultados;
+        }
         String filtro = criterio.toLowerCase().trim();
         for (MaterialBibliografico materialBibliografico : catalogo) {
             if (materialBibliografico.isActivo() && (materialBibliografico.getTitulo().toLowerCase().contains(filtro)
@@ -144,6 +143,26 @@ public class Biblioteca {
     }
 
     /**
+     * RF-03 (Actualización):Modifica el campo ubicación.
+     *
+     * @param idMaterial ID del material a actualizar.
+     * @param nuevaUbicacion Ubicación del material a actualizar.
+     * @throws EntidadNoEncontradaException Si el material no existe.
+     * @throws BibliotecaException Si la cantidad de ejemplares es negativa.
+     */
+    public void actualizarUbicacionLibroConsulta(String idMaterial, String nuevaUbicacion)
+            throws EntidadNoEncontradaException, BibliotecaException {
+        MaterialBibliografico material = buscarMaterialPorId(idMaterial);
+        if (!(material instanceof LibroConsulta)) {
+            throw new BibliotecaException("El material indicado no es un LibroConsulta.");
+        }
+        if (nuevaUbicacion == null || nuevaUbicacion.isBlank()) {
+            throw new BibliotecaException("La ubicación de sala no puede estar vacía.");
+        }
+        ((LibroConsulta) material).setUbicacionSala(nuevaUbicacion.trim());
+    }
+
+    /**
      * RF-04 (Baja Lógica): Desactiva un material (activo = false) verificando antes
      * que ningún ejemplar se encuentre actualmente en un préstamo sin devolver (RF-06).
      *
@@ -151,7 +170,8 @@ public class Biblioteca {
      * @throws EntidadNoEncontradaException Si el material no existe.
      * @throws OperacionInvalidaBajaException Si el material tiene préstamos activos pendientes.
      */
-    public void darDeBajaMaterial(String idMaterial) throws EntidadNoEncontradaException, OperacionInvalidaBajaException {
+    public void darDeBajaMaterial(String idMaterial)
+            throws EntidadNoEncontradaException, OperacionInvalidaBajaException {
         MaterialBibliografico material = buscarMaterialPorId(idMaterial);
         if (!material.isActivo()) {
             throw new OperacionInvalidaBajaException(String.format("El material '%s' ya se encuentra inactivo.", idMaterial));
@@ -206,7 +226,7 @@ public class Biblioteca {
                 return usuario;
             }
         }
-        throw new EntidadNoEncontradaException("Usuario", idUsuario);
+        throw new EntidadNoEncontradaException("Usuario", String.valueOf(idUsuario));
     }
 
     /**
@@ -268,7 +288,8 @@ public class Biblioteca {
      * @throws EntidadNoEncontradaException Si el usuario no existe.
      * @throws OperacionInvalidaBajaException Si tiene préstamos vigentes o adeudos pendientes.
      */
-    public void darDeBajaUsuario(String idUsuario) throws EntidadNoEncontradaException, OperacionInvalidaBajaException {
+    public void darDeBajaUsuario(String idUsuario)
+            throws EntidadNoEncontradaException, OperacionInvalidaBajaException {
         Usuario usuario = buscarUsuarioPorId(idUsuario);
         if (!usuario.isActivo()) {
             throw new OperacionInvalidaBajaException(String.format("El usuario '%s' ya se encuentra inactivo.", idUsuario));
@@ -302,7 +323,7 @@ public class Biblioteca {
      * @throws BibliotecaException Si el préstamo no tiene detalles o si el bibliotecario está inactivo.
      */
     public void registrarPrestamo(Prestamo prestamo)
-            throws RegistroDuplicadoException, UsuarioNoElegibleException, BibliotecaException {
+            throws RegistroDuplicadoException, UsuarioNoElegibleException, BibliotecaException, MaterialNoDisponibleException {
         if (prestamo == null) {
             throw new BibliotecaException("El préstamo no puede ser nulo.");
         }
@@ -319,8 +340,18 @@ public class Biblioteca {
         }
 
         Lector lector = prestamo.getLector();
+        Bibliotecario bibliotecario = prestamo.getBibliotecario();
 
         // Valida RN-04: cuenta activa y sin adeudos
+        if (!usuarios.contains(lector)) {
+            throw new BibliotecaException("El lector no está registrado en esta biblioteca.");
+        }
+        if (!usuarios.contains(bibliotecario)) {
+            throw new BibliotecaException("El bibliotecario no está registrado en esta biblioteca.");
+        }
+        if (!bibliotecario.isActivo()) {
+            throw new BibliotecaException("El bibliotecario que autoriza debe tener su cuenta activa.");
+        }
         if (!lector.isActivo()) {
             throw new UsuarioNoElegibleException(
                     String.format("La cuenta del lector '%s' está inactiva y no puede solicitar préstamos (RN-04).",
@@ -351,12 +382,37 @@ public class Biblioteca {
                     String.format("'%s' excede su límite de %d materiales simultáneos (Actuales: %d, Solicitados: %d) (RN-02).",
                             lector.getNombre(), limite, actuales, nuevos));
         }
+        if (nuevos > Prestamo.MAX_ITEMS_POR_FOLIO) {
+            throw new BibliotecaException("El préstamo excede el máximo de ejemplares por folio.");
+        }
+
+        // Prevalidación completa y agregación por instancia de material.
+        Map<MaterialBibliografico, Integer> cantidades = new IdentityHashMap<>();
+        for (DetallePrestamo detalle : prestamo.getDetalles()) {
+            MaterialBibliografico material = detalle.getMaterial();
+            if (!catalogo.contains(material)) {
+                throw new BibliotecaException(String.format("El material '%s' no está registrado en el catálogo de esta biblioteca.",
+                        material.getIdMaterial()));
+            }
+            if (!material.isActivo() || !material.esPrestableExterno()) {
+                throw new MaterialNoDisponibleException(String.format("El material '%s' está inactivo o no permite préstamo externo. ",
+                        material.getIdMaterial()));
+            }
+            cantidades.merge(material, detalle.getCantidad(), Math::addExact);
+        }
+        for (Map.Entry<MaterialBibliografico, Integer> entrada : cantidades.entrySet()) {
+            if (entrada.getKey().getEjemplaresDisponibles() < entrada.getValue()) {
+                throw new MaterialNoDisponibleException(String.format(
+                        "Stock insuficiente para %s. Disponibles: %d; solicitados: %d.",
+                        entrada.getKey().getIdMaterial(), entrada.getKey().getEjemplaresDisponibles(),
+                        entrada.getValue()));
+            }
+        }
 
         // Descuenta ejemplares del inventario disponible y guarda el préstamo
-        for (DetallePrestamo detalle : prestamo.getDetalles()) {
-            for (int i = 0; i < detalle.getCantidad(); i++) {
-                detalle.getMaterial().reducirStock();
-            }
+        for (Map.Entry<MaterialBibliografico, Integer> entrada : cantidades.entrySet()) {
+            entrada.getKey().setEjemplaresDisponibles(
+                    entrada.getKey().getEjemplaresDisponibles() - entrada.getValue());
         }
         prestamos.add(prestamo);
     }
@@ -389,7 +445,7 @@ public class Biblioteca {
                 return prestamo;
             }
         }
-        throw new EntidadNoEncontradaException("Préstamo", folio);
+        throw new EntidadNoEncontradaException("Préstamo", String.valueOf(folio));
     }
 
     /**
@@ -424,6 +480,24 @@ public class Biblioteca {
     }
 
     /**
+     * Retorna los préstamos que aún no han sido devueltos por un lector.
+     *
+     * @param idLector
+     * @return Préstamos no devueltos por el lector.
+     * @throws EntidadNoEncontradaException Si no existe un préstamo con ese folio.
+     */
+    public List<Prestamo> buscarPrestamosPorLector(String idLector)
+            throws EntidadNoEncontradaException {
+        Usuario usuario = buscarUsuarioPorId(idLector);
+        if (!(usuario instanceof Lector)) return Collections.emptyList();
+        List<Prestamo> resultado = new ArrayList<>();
+        for (Prestamo prestamo : prestamos) {
+            if (prestamo.getLector() == usuario && !prestamo.isDevuelto()) resultado.add(prestamo);
+        }
+        return resultado;
+    }
+    
+    /**
      * Calcula cuántos ejemplares tiene actualmente en préstamo (sin devolver) un lector.
      *
      * @param idLector Identificador del lector.
@@ -441,6 +515,13 @@ public class Biblioteca {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public void setNombre(String nombre) throws BibliotecaException{
+        if (nombre == null || nombre.isBlank()) {
+            throw new BibliotecaException("El nombre de la biblioteca es obligatorio.");
+        }
+        this.nombre = nombre.trim();
     }
 
     public List<MaterialBibliografico> getCatalogo() {
