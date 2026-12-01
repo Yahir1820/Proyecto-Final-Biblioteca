@@ -151,9 +151,77 @@ Por su parte, el polimorfismo se manifiesta en los flujos operativos clave del s
 ## 6. Diagrama UML
 ![DiagramaUML.png](docs/Diagramas/DiagramaUML.png)
 
-
-
 ## 7. Interfaz y evidencias de ejecución
+
+### Interfaces
+#### Interfaz principal
+![01. Interfaz principal.png](docs/Capturas/Interfaces/01.%20Interfaz%20principal.png)
+
+#### Gestión de acervo bibliográfico
+![02. Gestión de acervo bibliográfico.png](docs/Capturas/Interfaces/02.%20Gesti%C3%B3n%20de%20acervo%20bibliogr%C3%A1fico.png)
+
+#### Gestión de usuarios y lectores
+![03. Gestión de usuarios y lectores.png](docs/Capturas/Interfaces/03.%20Gesti%C3%B3n%20de%20usuarios%20y%20lectores.png)
+
+#### Préstamos y devoluciones
+![04. Préstamos y devoluciones.png](docs/Capturas/Interfaces/04.%20Pr%C3%A9stamos%20y%20devoluciones.png)
+
+#### Reportes generales
+![05. Reportes.png](docs/Capturas/Interfaces/05.%20Reportes.png)
+
+### Ejecución
+#### Alta de nuevo material
+![A01. Alta de nuevo material.png](docs/Capturas/Ejecuciones/A01.%20Alta%20de%20nuevo%20material.png)
+
+#### Listar catálogo activo
+![A02. Listar catálogo activo.png](docs/Capturas/Ejecuciones/A02.%20Listar%20cat%C3%A1logo%20activo.png)
+
+#### Buscar material por ID o texto
+![A03. Buscar material por ID o texto.png](docs/Capturas/Ejecuciones/A03.%20Buscar%20material%20por%20ID%20o%20texto.png)
+
+#### Actualizar datos o stock de material
+![A04. Actualizar datos o stock de material.png](docs/Capturas/Ejecuciones/A04.%20Actualizar%20datos%20o%20stock%20de%20material.png)
+
+#### Dar de baja lógica un material
+![A05. Dar de baja lógica un material.png](docs/Capturas/Ejecuciones/A05.%20Dar%20de%20baja%20l%C3%B3gica%20un%20material.png)
+
+#### Alta de nuevo usuario
+![B01. Alta de nuevo usuario.png](docs/Capturas/Ejecuciones/B01.%20Alta%20de%20nuevo%20usuario.png)
+
+#### Listar usuarios activos
+![B02. Listar usuarios activos.png](docs/Capturas/Ejecuciones/B02.%20Listar%20usuarios%20activos.png)
+
+#### Consultar usuario por ID
+![B03. Consultar usuario por ID.png](docs/Capturas/Ejecuciones/B03.%20Consultar%20usuario%20por%20ID.png)
+
+#### Actualizar correo electrónico
+![B04. Actualizar correo electrónico.png](docs/Capturas/Ejecuciones/B04.%20Actualizar%20correo%20electr%C3%B3nico.png)
+
+#### Liquidar adeudo de multas de lector
+![B05. Liquidar adeudo de multas de lector.png](docs/Capturas/Ejecuciones/B05.%20Liquidar%20adeudo%20de%20multas%20de%20lector.png)
+
+NOTA: Para este caso, se registró un préstamo para el lector USR-04, se procesó una devolución tardía (1 día) y luego se liquidó la multa.
+
+#### Dar de baja lógica un usuario
+![B06. Dar de baja lógica un usuario.png](docs/Capturas/Ejecuciones/B06.%20Dar%20de%20baja%20l%C3%B3gica%20un%20usuario.png)
+
+#### Registrar nuevo préstamo
+![C01. Registrar nuevo préstamo.png](docs/Capturas/Ejecuciones/C01.%20Registrar%20nuevo%20pr%C3%A9stamo.png)
+
+#### Procesar devolución y cálculo de multas
+![C02. Procesar devolución y cálculo de multas.png](docs/Capturas/Ejecuciones/C02.%20Procesar%20devoluci%C3%B3n%20y%20c%C3%A1lculo%20de%20multas.png)
+
+#### Listar préstamos activos
+![D01. Listar préstamos activos.png](docs/Capturas/Ejecuciones/D01.%20Listar%20pr%C3%A9stamos%20activos.png)
+
+#### Listar préstamos vencidos a la fecha actual
+![D02. Listar préstamos vencidos a la fecha actual.png](docs/Capturas/Ejecuciones/D02.%20Listar%20pr%C3%A9stamos%20vencidos%20a%20la%20fecha%20actual.png)
+
+#### Reimprimir comprobante por folio
+![D03. Reimprimir comprobante por folio.png](docs/Capturas/Ejecuciones/D03.%20Reimprimir%20comprobante%20por%20folio.png)
+
+#### Demostración del polimorfismo en ejecución
+![D04. Demostración del polimorfismo en ejecución.png](docs/Capturas/Ejecuciones/D04.%20Demostraci%C3%B3n%20del%20polimorfismo%20en%20ejecuci%C3%B3n.png)
 
 ## Revisión de cierre:  
 **¿Su diagrama refleja una regla real de su dominio, o solo "cumple los requisitos técnicos" sin sentido de negocio?** 

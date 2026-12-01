@@ -36,7 +36,7 @@ public class Bibliotecario extends Usuario{
     }
 
     public void setNumeroEmpleado(String numeroEmpleado) throws BibliotecaException{
-        if (numeroEmpleado == null || numeroEmpleado.isBlank() || turno == null || turno.isBlank()) {
+        if (numeroEmpleado == null || numeroEmpleado.isBlank()) {
             throw new BibliotecaException("Número de empleado y turno son obligatorios.");
         }
         this.numeroEmpleado = numeroEmpleado;

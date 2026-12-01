@@ -44,7 +44,7 @@ public class Docente extends Lector{
     }
 
     public void setNumeroPersonal(String numeroPersonal) throws BibliotecaException{
-        if (numeroPersonal == null || numeroPersonal.isBlank() || facultad == null || facultad.isBlank()) {
+        if (numeroPersonal == null || numeroPersonal.isBlank()) {
             throw new BibliotecaException("Número de personal y facultad son obligatorios.");
         }
         this.numeroPersonal = numeroPersonal;

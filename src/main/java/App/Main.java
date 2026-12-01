@@ -450,7 +450,7 @@ public class Main {
     private static void menuReportes() throws EntidadNoEncontradaException {
         int opcion;
         do {
-            System.out.println("\n--- REPORTES Y DEMOSTRACIÓN DE POO ---");
+            System.out.println("\n--- REPORTES ---");
             System.out.println("1. Listar préstamos activos (RF-10)");
             System.out.println("2. Listar préstamos vencidos a la fecha actual (RF-10)");
             System.out.println("3. Reimprimir comprobante por folio (RF-10)");

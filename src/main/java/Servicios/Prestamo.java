@@ -275,7 +275,7 @@ public class Prestamo {
     }
 
     public void setLector(Lector lector) throws BibliotecaException {
-        if (lector == null || bibliotecario == null || fechaPrestamo == null) {
+        if (lector == null) {
             throw new BibliotecaException("Lector, bibliotecario y fecha del préstamo son obligatorios.");
         }
         this.lector = lector;

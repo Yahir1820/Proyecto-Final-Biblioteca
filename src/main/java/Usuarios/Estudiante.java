@@ -61,7 +61,7 @@ public class Estudiante extends Lector{
         if (carrera == null || carrera.isBlank()) {
             throw new BibliotecaException("La carrera no puede estar vacía.");
         }
-        this.carrera = matricula;
+        this.carrera = carrera;
     }
 
     @Override
