@@ -109,7 +109,6 @@ La superclase `Usuario` protege sus atributos con modificadores de acceso (`priv
 #### C. Clase Abstracta, Interfaz y Polimorfismo (`Prestable, MaterialBibliografico y Main.java`)
 La interfaz `Prestable` establece las operaciones de circulación que implementa la clase abstracta `MaterialBibliografico`. En `Main.informacionGeneral()`, se recorre una colección polimórfica List<MaterialBibliografico> donde cada subclase ejecuta su propia versión sobrescrita de `obtenerDiasPrestamo()` y `calcularMulta()`.
 
-
 ## 4. Requisitos funcionales (RF)
 | ID    | Requisito                            | CRUD                     | Descripción y Justificación POO                                                                                                                                                                          |
 |-------|-------------------------------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -223,6 +222,21 @@ NOTA: Para este caso, se registró un préstamo para el lector USR-04, se proces
 #### Demostración del polimorfismo en ejecución
 ![D04. Demostración del polimorfismo en ejecución.png](docs/Capturas/Ejecuciones/D04.%20Demostraci%C3%B3n%20del%20polimorfismo%20en%20ejecuci%C3%B3n.png)
 
-## Revisión de cierre:  
-**¿Su diagrama refleja una regla real de su dominio, o solo "cumple los requisitos técnicos" sin sentido de negocio?** 
-  - Nuestro diagrama refleja reglas reales del dominio y no solo requisitos técnicos. Por ejemplo, incorpora una regla para restringir el material exclusivamente al uso interno en sala, diferencia los límites y plazos de préstamo entre Estudiante y Docente, y modela una composición real entre Prestamo y DetallePrestamo para gestionar múltiples ítems por folio.
+## 8. Video explicativo
+Se adjunta un enlace de YouTube, el cual es un video explicativo acerca del sistema desarrollado más la prueba de ejecución. También se explican los conceptos de Programación Orientado a Objetos (agregación, composición, dependencia, etcétera).
+
+**https://youtu.be/aUpv3Z3Joto**
+
+## 9. Uso de la IA
+Se ha utilizado la IA para los siguientes propósitos:
+- Explicación y repaso de los conceptos de Programación Orientado a Objetos (asociación, agregación, composición, herencia, entre otros).
+- Ayuda para la preparación y ajuste del entorno de pruebas con Maven para las pruebas unitarias.
+- Corrección de errores a la hora de realizar el código (por ejemplo: un integrante hace el código y luego se lo pasa a la IA para contrastar soluciones y ver cómo se puede mejorar el código y/o la legibilidad de este mismo).
+- Obtener apoyo realizando una lluvia de ideas acerca de qué puede tener un sistema bibliotecario en la vida real.
+
+## 10. Conclusiones
+El desarrollo del sistema de gestión bibliotecaria en Java permitió entender de forma integral los principios de la Programación Orientada a Objetos sobre un dominio del mundo real con reglas operativas claras. A través de una arquitectura modular dividida en paquetes (`App`, `Excepciones`, `Materiales`, `Servicios` y `Usuarios`), se logró separar las tareas y modelar procesos como el control del acervo, la administración de los usuarios, el tema de los préstamos, el cálculo de multas y la emisión de comprobantes.
+
+La aplicación de abstracción, encapsulación, herencia y polimorfismo en ejecución hizo posible construir un código mantenible y extensible, evitando código repetido o código espagueti, y dando comportamientos específicos a cada subclase e interfaz según el contexto de la biblioteca. Asimismo, la representación explícita de relaciones estructurales (asociación, agregación, composición y dependencia), el manejo de excepciones del dominio y la validación con pruebas unitarias reforzaron la confiabilidad del sistema frente a escenarios reales y casos límite.
+
+Finalmente, el trabajo en equipo hecho con control de versiones en Git y GitHub, la documentación técnica en el `README.md`, el modelado UML actualizado y la demostración práctica en video se obtiene un producto funcional más la comprensión aplicada del diseño orientado a objetos y del flujo de trabajo en equipo.
